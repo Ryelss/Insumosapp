@@ -89,18 +89,22 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
           <h2 className="text-2xl font-bold text-[#005EAD]">Bienvenido al DAEM</h2>
           <p className="text-gray-500 mt-2 text-sm">Identifique su establecimiento y su correo institucional para acceder.</p>
         </div>
-        <form onSubmit={manejarIngreso} className="space-y-4">
+       <form onSubmit={manejarIngreso} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Establecimiento</label>
             <select 
               value={seleccion}
               onChange={(e) => setSeleccion(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#005EAD]"
+              className="w-full p-3 border border-gray-300 rounded-lg bg-white text-gray-900 font-medium outline-none focus:ring-2 focus:ring-[#005EAD]"
               required
             >
-              <option value="" disabled>-- Seleccione su recinto --</option>
+              <option value="" disabled className="text-gray-500 bg-white">
+                -- Seleccione su recinto --
+              </option>
               {establecimientos.map(est => (
-                <option key={est.rbd} value={est.rbd}>{est.nombre}</option>
+                <option key={est.rbd} value={est.rbd} className="text-gray-900 bg-white">
+                  {est.nombre}
+                </option>
               ))}
             </select>
           </div>
@@ -112,7 +116,7 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
               placeholder="ejemplo@educasanantonio.cl"
               value={correoInput}
               onChange={(e) => setCorreoInput(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#005EAD]"
+              className="w-full p-3 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[#005EAD]"
               required
             />
           </div>
