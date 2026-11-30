@@ -5,12 +5,11 @@ import Link from 'next/link';
 
 export default function Navbar() {
   const establecimiento = useCartStore((state) => state.establecimiento);
-  const usuarioCorreo = useCartStore((state) => state.usuarioCorreo);
-  const setSesion = useCartStore((state) => state.setSesion);
+  const setEstablecimiento = useCartStore((state) => state.setEstablecimiento);
   const limpiarCarrito = useCartStore((state) => state.limpiarCarrito); 
 
   const manejarSalida = () => {
-    setSesion(null, null); 
+    setEstablecimiento(null); 
     limpiarCarrito();      
   };
 
@@ -22,13 +21,12 @@ export default function Navbar() {
       
       {establecimiento && (
         <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-between md:justify-end">
-          <div className="bg-[#004b8a] px-3 py-1.5 rounded-lg border border-blue-400/30 text-left md:text-right flex-1 min-w-0 overflow-hidden">
+          <div className="bg-[#004b8a] px-3 py-2 rounded-lg border border-blue-400/30 text-left md:text-right flex-1 min-w-0 overflow-hidden">
             <p className="text-xs md:text-sm font-bold truncate">🏢 {establecimiento.nombre}</p>
-            <p className="text-[10px] md:text-xs text-blue-200 truncate">{usuarioCorreo}</p>
           </div>
           <button 
             onClick={manejarSalida}
-            className="text-xs md:text-sm bg-red-500 hover:bg-red-600 px-3 md:px-4 py-2 md:py-3 rounded-lg transition-colors font-bold shadow-sm flex-shrink-0 h-full"
+            className="text-xs md:text-sm bg-red-500 hover:bg-red-600 px-3 md:px-4 py-2 md:py-2.5 rounded-lg transition-colors font-bold shadow-sm flex-shrink-0"
           >
             Salir
           </button>

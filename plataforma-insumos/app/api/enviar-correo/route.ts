@@ -4,16 +4,15 @@ import * as XLSX from 'xlsx';
 
 export async function POST(request: Request) {
   try {
-    // Recibimos el correoSolicitante desde el frontend
-    const { establecimiento, correoSolicitante, detalles } = await request.json();
+    const { establecimiento, detalles } = await request.json();
 
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port: 587,
       secure: false, 
       auth: {
-        user: "admin@educasanantonio.cl", // Correo que enviará el mensaje
-        pass: "gyrttgfaexvzmitn", // NO es la clave normal, es la "App Password"
+        user: process.env.EMAIL_USER, 
+        pass: process.env.EMAIL_PASS, 
       },
       tls: {
         rejectUnauthorized: false
@@ -27,10 +26,8 @@ export async function POST(request: Request) {
        </li>`
     ).join('');
 
-    // NUEVO: Agregamos el "Correo Solicitante" a las columnas del Excel
     const datosExcel = detalles.map((item: any) => ({
       'Establecimiento': establecimiento,
-      'Correo Solicitante': correoSolicitante,
       'Insumo': item.nombre_producto,
       'Marca': item.marca || 'Genérico',
       'Tipo': item.tipo || 'N/A',
@@ -43,17 +40,14 @@ export async function POST(request: Request) {
     const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
 
     const mailOptions = {
-      from: '"Plataforma Insumos DAEM" <TU_CORREO_DE_SISTEMAS@gmail.com>',
+      from: `"Plataforma Insumos DAEM" <${process.env.EMAIL_USER}>`,
       to: "admin@educasanantonio.cl",
+      cc: "rcancino@sanantonio.cl",
       subject: `🚨 Nuevo Pedido - ${establecimiento}`,
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
           <h2 style="color: #005EAD;">Nuevo pedido de insumos ingresado</h2>
           <p style="font-size: 16px;">El establecimiento <strong>${establecimiento}</strong> acaba de realizar una solicitud a través de la plataforma.</p>
-          
-          <div style="background-color: #f9f9f9; padding: 10px; border-left: 4px solid #F09B1A; margin-bottom: 20px;">
-            <p style="margin: 0;"><strong>Usuario Responsable:</strong> <a href="mailto:${correoSolicitante}">${correoSolicitante}</a></p>
-          </div>
           
           <h3 style="border-bottom: 2px solid #6EAF26; padding-bottom: 5px;">Detalle del pedido:</h3>
           <ul>
@@ -61,7 +55,7 @@ export async function POST(request: Request) {
           </ul>
           
           <p style="margin-top: 20px; font-weight: bold; color: #333;">
-            📎 Se ha adjuntado un archivo Excel con el detalle y la trazabilidad de esta solicitud.
+            📎 Se ha adjuntado un archivo Excel con el detalle de esta solicitud.
           </p>
         </div>
       `,

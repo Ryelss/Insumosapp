@@ -10,21 +10,23 @@ export default function TarjetaProducto({ tinta }: { tinta: any }) {
   const itemEnCarro = carrito.find((item) => item.id === tinta.id);
   const cantidadEnCarro = itemEnCarro ? itemEnCarro.cantidadCarrito : 0;
   
-  // NUEVO: Calculamos cuántos ítems llevan en total en el carro
   const totalEnCarro = carrito.reduce((acc, item) => acc + item.cantidadCarrito, 0);
   
+  // Reglas de límite por modelo según stock en bodega
   let limitePorRegla = 3; 
   if (tinta.cantidad <= 3) {
     limitePorRegla = 1;
   } else if (tinta.cantidad <= 10) {
     limitePorRegla = 2;
+  } else if (tinta.cantidad > 20) {
+    limitePorRegla = 4; // Nuevo: hasta 4 unidades si el stock supera los 20 ítems
   }
   
-  // Modificamos la matemática: El límite ahora también considera el máximo global de 25
+  // Límite disponible considerando el tope global de 30 ítems
   const disponibleParaAgregar = Math.min(
     limitePorRegla - cantidadEnCarro, 
     tinta.cantidad - cantidadEnCarro,
-    25 - totalEnCarro // Freno global
+    30 - totalEnCarro
   );
 
   const manejarAgregar = () => {
@@ -86,7 +88,7 @@ export default function TarjetaProducto({ tinta }: { tinta: any }) {
             tinta.cantidad === 0 ? "bg-red-600" : "bg-gray-400"
           }`}
         >
-          {tinta.cantidad === 0 ? "Agotado" : totalEnCarro >= 25 ? "Límite de 25 alcanzado" : "Límite alcanzado"}
+          {tinta.cantidad === 0 ? "Agotado" : totalEnCarro >= 30 ? "Límite de 30 alcanzado" : "Límite alcanzado"}
         </button>
       )}
     </div>

@@ -1,21 +1,26 @@
 import { supabase } from '@/lib/supabase';
-import Navbar from '@/components/Navbar';
 import VistaPrincipal from '@/components/VistaPrincipal';
 
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage() {
-  // Traemos ambos datos directamente en el servidor
-  const { data: tintas } = await supabase.from('tintas').select('*').order('nombre_producto', { ascending: true });
-  const { data: establecimientos } = await supabase.from('establecimientos').select('*').order('nombre', { ascending: true });
+export default async function Home() {
+  const { data: tintas, error: errorTintas } = await supabase
+    .from('tintas')
+    .select('*')
+    .order('nombre_producto', { ascending: true });
+
+  const { data: establecimientos, error: errorEst } = await supabase
+    .from('establecimientos')
+    .select('*')
+    .order('nombre', { ascending: true });
+
+  if (errorTintas) console.error("Error cargando tintas:", errorTintas);
+  if (errorEst) console.error("Error cargando establecimientos:", errorEst);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <VistaPrincipal 
-        tintas={tintas || []} 
-        establecimientos={establecimientos || []} 
-      />
-    </div>
+    <VistaPrincipal 
+      tintas={tintas || []} 
+      establecimientos={establecimientos || []} 
+    />
   );
 }

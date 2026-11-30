@@ -7,25 +7,23 @@ import SidebarCarrito from './SidebarCarrito';
 
 export default function VistaPrincipal({ tintas, establecimientos }: { tintas: any[], establecimientos: any[] }) {
   const establecimiento = useCartStore((state) => state.establecimiento);
-  const setSesion = useCartStore((state) => state.setSesion);
+  const setEstablecimiento = useCartStore((state) => state.setEstablecimiento);
   const limpiarCarrito = useCartStore((state) => state.limpiarCarrito);
   
   const [seleccion, setSeleccion] = useState("");
-  const [correoInput, setCorreoInput] = useState("");
+  const [codigoInput, setCodigoInput] = useState("");
   const [montado, setMontado] = useState(false);
   
-  // CAMBIO AQUÍ: Iniciamos el estado en 900 segundos (15 minutos)
-  const [tiempoRestante, setTiempoRestante] = useState(900); 
+  const [tiempoRestante, setTiempoRestante] = useState(900); // 15 minutos
   const ultimaActividad = useRef<number>(0);
 
   useEffect(() => setMontado(true), []);
 
-  // TEMPORIZADOR VISUAL E INACTIVIDAD
+  // TEMPORIZADOR VISUAL E INACTIVIDAD (15 MINUTOS)
   useEffect(() => {
     if (!establecimiento) return;
 
-    // CAMBIO AQUÍ: Límite actualizado a 15 minutos (900 segundos)
-    const TIEMPO_LIMITE = 900; 
+    const TIEMPO_LIMITE = 900;
     ultimaActividad.current = Date.now();
     setTiempoRestante(TIEMPO_LIMITE);
 
@@ -47,7 +45,7 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
         clearInterval(intervalo);
         alert("⏳ Sesión cerrada por inactividad. Por seguridad, su selección ha sido cancelada.");
         limpiarCarrito();
-        setSesion(null, null);
+        setEstablecimiento(null);
       } else {
         setTiempoRestante(restante);
       }
@@ -60,20 +58,27 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
       window.removeEventListener('click', registrarActividad);
       window.removeEventListener('scroll', registrarActividad);
     };
-  }, [establecimiento, limpiarCarrito, setSesion]);
+  }, [establecimiento, limpiarCarrito, setEstablecimiento]);
 
   const manejarIngreso = (e: React.FormEvent) => {
     e.preventDefault();
     const est = establecimientos.find(e => e.rbd === Number(seleccion));
-    
-    if (!correoInput.includes('@')) {
-      alert("⚠️ Por favor, ingrese un correo válido.");
+
+    if (!est) {
+      alert("⚠️ Debe seleccionar un establecimiento.");
       return;
     }
 
-    if (est) {
-      setSesion({ rbd: est.rbd, nombre: est.nombre }, correoInput);
+    const codigoIngresado = codigoInput.trim().toUpperCase();
+    const codigoValido = (est.codigo_acceso || "").trim().toUpperCase();
+
+    if (!codigoValido || codigoIngresado !== codigoValido) {
+      alert("🚫 Código de acceso incorrecto para el establecimiento seleccionado.");
+      return;
     }
+
+    setEstablecimiento({ rbd: est.rbd, nombre: est.nombre });
+    setCodigoInput("");
   };
 
   const minutos = Math.floor(tiempoRestante / 60);
@@ -87,9 +92,9 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
       <div className="max-w-md mx-auto mt-20 bg-white p-8 rounded-xl shadow-lg border border-gray-200">
         <div className="text-center mb-6">
           <h2 className="text-2xl font-bold text-[#005EAD]">Bienvenido al DAEM</h2>
-          <p className="text-gray-500 mt-2 text-sm">Identifique su establecimiento y su correo institucional para acceder.</p>
+          <p className="text-gray-500 mt-2 text-sm">Seleccione su establecimiento e ingrese su código de acceso único.</p>
         </div>
-       <form onSubmit={manejarIngreso} className="space-y-4">
+        <form onSubmit={manejarIngreso} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Establecimiento</label>
             <select 
@@ -110,13 +115,13 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
           </div>
           
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico (Gmail/Institucional)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Código de Acceso</label>
             <input 
-              type="email"
-              placeholder="ejemplo@educasanantonio.cl"
-              value={correoInput}
-              onChange={(e) => setCorreoInput(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[#005EAD]"
+              type="text"
+              placeholder="Ej: DAEM-8F3A1C"
+              value={codigoInput}
+              onChange={(e) => setCodigoInput(e.target.value.toUpperCase())}
+              className="w-full p-3 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-400 uppercase font-mono tracking-wider outline-none focus:ring-2 focus:ring-[#005EAD]"
               required
             />
           </div>
@@ -132,8 +137,7 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
   return (
     <main className="max-w-[1600px] w-full mx-auto p-4 md:p-8 lg:p-10 flex flex-col lg:flex-row gap-8 xl:gap-14">
       <div className="flex-1 min-w-0">
-        
-        <div className="mb-8 pb-4 border-b border-gray-200 flex flex-col md:flex-row md:justify-between md:items-end gap-4">
+        <div className="mb-6 pb-4 border-b border-gray-200 flex flex-col md:flex-row md:justify-between md:items-end gap-4">
           <div>
             <h2 className="text-3xl md:text-4xl font-extrabold text-[#005EAD] tracking-tight">Catálogo de Suministros</h2>
           </div>
@@ -145,6 +149,29 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
           }`}>
             <span>⏳ Expira en:</span>
             <span className="text-lg tabular-nums">{tiempoFormateado}</span>
+          </div>
+        </div>
+
+        {/* BANNER INFORMATIVO DE POLÍTICAS DE SOLICITUD */}
+        <div className="mb-8 bg-blue-50 border-l-4 border-[#005EAD] rounded-r-xl p-4 md:p-5 shadow-sm">
+          <div className="flex items-start gap-3">
+            <span className="text-2xl leading-none" aria-hidden="true">📢</span>
+            <div className="text-sm text-gray-800 space-y-1.5">
+              <h3 className="font-bold text-[#005EAD] text-base">
+                Condiciones para la Solicitud de Insumos
+              </h3>
+              <ul className="list-disc ml-5 space-y-1">
+                <li>
+                  <strong>Máximo total:</strong> Puede solicitar hasta <strong>30 ítems</strong> por pedido.
+                </li>
+                <li>
+                  <strong>Límite por modelo:</strong> La cantidad máxima permitida de un mismo insumo varía según el <strong>stock disponible en bodega</strong>.
+                </li>
+                <li>
+                  <strong>Frecuencia semanal:</strong> Los pedidos se realizan de forma semanal, con un límite de <strong>1 pedido por establecimiento por semana</strong>.
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
