@@ -12,17 +12,15 @@ export default function TarjetaProducto({ tinta }: { tinta: any }) {
   
   const totalEnCarro = carrito.reduce((acc, item) => acc + item.cantidadCarrito, 0);
   
-  // Reglas de límite por modelo según stock en bodega
   let limitePorRegla = 3; 
   if (tinta.cantidad <= 3) {
     limitePorRegla = 1;
   } else if (tinta.cantidad <= 10) {
     limitePorRegla = 2;
   } else if (tinta.cantidad > 20) {
-    limitePorRegla = 4; // Nuevo: hasta 4 unidades si el stock supera los 20 ítems
+    limitePorRegla = 4;
   }
   
-  // Límite disponible considerando el tope global de 30 ítems
   const disponibleParaAgregar = Math.min(
     limitePorRegla - cantidadEnCarro, 
     tinta.cantidad - cantidadEnCarro,

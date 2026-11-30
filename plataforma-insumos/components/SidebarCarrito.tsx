@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 
 export default function SidebarCarrito() {
-  const { carrito, removerDelCarrito, limpiarCarrito, establecimiento } = useCartStore();
+  const { carrito, removerDelCarrito, limpiarCarrito, establecimiento, logAccesoId } = useCartStore();
   const [enviando, setEnviando] = useState(false);
   const router = useRouter();
 
@@ -53,6 +53,13 @@ export default function SidebarCarrito() {
       for (const item of carrito) {
         const nuevoStock = item.cantidad - item.cantidadCarrito;
         await supabase.from('tintas').update({ cantidad: nuevoStock }).eq('id', item.id);
+      }
+
+      if (logAccesoId) {
+        await supabase
+          .from('logs_acceso')
+          .update({ realizo_pedido: true })
+          .eq('id', logAccesoId);
       }
 
       await fetch('/api/enviar-correo', {

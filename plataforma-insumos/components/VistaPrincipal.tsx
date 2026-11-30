@@ -2,16 +2,19 @@
 
 import { useCartStore } from '@/store/useCartStore';
 import { useState, useEffect, useRef } from 'react';
+import { supabase } from '@/lib/supabase';
 import CatalogoFiltrado from './CatalogoFiltrado';
 import SidebarCarrito from './SidebarCarrito';
 
 export default function VistaPrincipal({ tintas, establecimientos }: { tintas: any[], establecimientos: any[] }) {
   const establecimiento = useCartStore((state) => state.establecimiento);
   const setEstablecimiento = useCartStore((state) => state.setEstablecimiento);
+  const setLogAccesoId = useCartStore((state) => state.setLogAccesoId);
   const limpiarCarrito = useCartStore((state) => state.limpiarCarrito);
   
   const [seleccion, setSeleccion] = useState("");
   const [codigoInput, setCodigoInput] = useState("");
+  const [ingresando, setIngresando] = useState(false);
   const [montado, setMontado] = useState(false);
   
   const [tiempoRestante, setTiempoRestante] = useState(900); // 15 minutos
@@ -45,6 +48,7 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
         clearInterval(intervalo);
         alert("⏳ Sesión cerrada por inactividad. Por seguridad, su selección ha sido cancelada.");
         limpiarCarrito();
+        setLogAccesoId(null);
         setEstablecimiento(null);
       } else {
         setTiempoRestante(restante);
@@ -58,9 +62,9 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
       window.removeEventListener('click', registrarActividad);
       window.removeEventListener('scroll', registrarActividad);
     };
-  }, [establecimiento, limpiarCarrito, setEstablecimiento]);
+  }, [establecimiento, limpiarCarrito, setEstablecimiento, setLogAccesoId]);
 
-  const manejarIngreso = (e: React.FormEvent) => {
+  const manejarIngreso = async (e: React.FormEvent) => {
     e.preventDefault();
     const est = establecimientos.find(e => e.rbd === Number(seleccion));
 
@@ -77,8 +81,29 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
       return;
     }
 
+    setIngresando(true);
+
+    const { data: logData, error: logError } = await supabase
+      .from('logs_acceso')
+      .insert([
+        {
+          establecimiento_rbd: est.rbd,
+          establecimiento_nombre: est.nombre,
+          realizo_pedido: false
+        }
+      ])
+      .select('id')
+      .single();
+
+    if (logError) {
+      console.error("Error registrando log de acceso:", logError);
+    } else if (logData) {
+      setLogAccesoId(logData.id);
+    }
+
     setEstablecimiento({ rbd: est.rbd, nombre: est.nombre });
     setCodigoInput("");
+    setIngresando(false);
   };
 
   const minutos = Math.floor(tiempoRestante / 60);
@@ -126,8 +151,14 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
             />
           </div>
 
-          <button type="submit" className="w-full mt-2 bg-[#6EAF26] text-white font-bold py-3 rounded-lg hover:bg-[#5c9320] transition-colors shadow-sm">
-            Ingresar al Catálogo
+          <button 
+            type="submit" 
+            disabled={ingresando}
+            className={`w-full mt-2 text-white font-bold py-3 rounded-lg transition-colors shadow-sm ${
+              ingresando ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#6EAF26] hover:bg-[#5c9320]'
+            }`}
+          >
+            {ingresando ? "Ingresando..." : "Ingresar al Catálogo"}
           </button>
         </form>
       </div>

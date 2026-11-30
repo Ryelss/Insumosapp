@@ -6,10 +6,12 @@ import Link from 'next/link';
 export default function Navbar() {
   const establecimiento = useCartStore((state) => state.establecimiento);
   const setEstablecimiento = useCartStore((state) => state.setEstablecimiento);
+  const setLogAccesoId = useCartStore((state) => state.setLogAccesoId);
   const limpiarCarrito = useCartStore((state) => state.limpiarCarrito); 
 
   const manejarSalida = () => {
     setEstablecimiento(null); 
+    setLogAccesoId(null);
     limpiarCarrito();      
   };
 

@@ -20,15 +20,18 @@ export interface Establecimiento {
 interface CartStore {
   carrito: CartItem[];
   establecimiento: Establecimiento | null;
+  logAccesoId: number | null;
   agregarAlCarrito: (tinta: Tinta, cantidadAAgregar: number) => void;
   removerDelCarrito: (id: number) => void;
   limpiarCarrito: () => void;
   setEstablecimiento: (est: Establecimiento | null) => void;
+  setLogAccesoId: (id: number | null) => void;
 }
 
 export const useCartStore = create<CartStore>((set) => ({
   carrito: [],
   establecimiento: null,
+  logAccesoId: null,
 
   agregarAlCarrito: (tinta, cantidadAAgregar) => set((state) => {
     const existe = state.carrito.find((item) => item.id === tinta.id);
@@ -49,5 +52,7 @@ export const useCartStore = create<CartStore>((set) => ({
 
   limpiarCarrito: () => set({ carrito: [] }),
 
-  setEstablecimiento: (est) => set({ establecimiento: est })
+  setEstablecimiento: (est) => set({ establecimiento: est }),
+
+  setLogAccesoId: (id) => set({ logAccesoId: id })
 }));
