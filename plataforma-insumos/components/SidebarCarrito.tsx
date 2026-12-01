@@ -14,8 +14,8 @@ export default function SidebarCarrito() {
 
   const manejarEnvio = async () => {
     if (!establecimiento || carrito.length === 0) return;
-    if (totalItems > 40) {
-      alert("⚠️ Ha superado el límite de 40 insumos por pedido.");
+    if (totalItems > 30) {
+      alert("⚠️ Ha superado el límite de 30 insumos por pedido.");
       return;
     }
 
@@ -111,7 +111,7 @@ export default function SidebarCarrito() {
         <strong>⚠️ Políticas de Pedido:</strong>
         <ul className="list-disc ml-5 mt-1">
           <li>Máximo <strong>1 solicitud</strong> por semana.</li>
-          <li>Límite de <strong>40 insumos</strong> por pedido.</li>
+          <li>Límite de <strong>30 insumos</strong> por pedido.</li>
         </ul>
       </div>
 
@@ -122,7 +122,7 @@ export default function SidebarCarrito() {
             Vaciar Todo
           </button>
           <span className={`px-2 py-0.5 rounded-full text-xs font-bold text-white ${totalItems === 40 ? 'bg-red-500' : 'bg-[#F09B1A]'}`}>
-            {totalItems}/40 ítems
+            {totalItems}/30 ítems
           </span>
         </div>
       </h3>
