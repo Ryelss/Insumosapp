@@ -121,7 +121,7 @@ export default function SidebarCarrito() {
           <button onClick={limpiarCarrito} className="text-xs text-red-500 hover:text-red-700 font-bold underline transition-colors">
             Vaciar Todo
           </button>
-          <span className={`px-2 py-0.5 rounded-full text-xs font-bold text-white ${totalItems === 40 ? 'bg-red-500' : 'bg-[#F09B1A]'}`}>
+          <span className={`px-2 py-0.5 rounded-full text-xs font-bold text-white ${totalItems === 30 ? 'bg-red-500' : 'bg-[#F09B1A]'}`}>
             {totalItems}/30 ítems
           </span>
         </div>
