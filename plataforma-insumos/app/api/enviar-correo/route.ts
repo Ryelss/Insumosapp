@@ -186,7 +186,7 @@ export async function POST(request: Request) {
     const mailOptions = {
       from: `"Plataforma Insumos DAEM" <${process.env.EMAIL_USER}>`,
       to: 'admin@educasanantonio.cl',
-      // cc: "copia@educasanantonio.cl",
+      cc: "rcancino@sanantonio.cl",
       subject: `🚨 Nuevo Pedido N° ${numeroSalida} - ${establecimiento}`,
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
