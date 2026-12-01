@@ -46,7 +46,11 @@ export default function SidebarCarrito() {
         .single();
       if (errorSolicitud) throw errorSolicitud;
 
-      const detalles = carrito.map(item => ({ solicitud_id: solicitud.id, tinta_id: item.id, cantidad: item.cantidadCarrito }));
+      const detalles = carrito.map(item => ({
+        solicitud_id: solicitud.id,
+        tinta_id: item.id,
+        cantidad: item.cantidadCarrito
+      }));
       const { error: errorDetalles } = await supabase.from('detalle_solicitudes').insert(detalles);
       if (errorDetalles) throw errorDetalles;
 
@@ -62,16 +66,24 @@ export default function SidebarCarrito() {
           .eq('id', logAccesoId);
       }
 
-      await fetch('/api/enviar-correo', {
+      const resCorreo = await fetch('/api/enviar-correo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          solicitudId: solicitud.id,
+          fechaPedido: solicitud.fecha || new Date().toISOString(),
           establecimiento: establecimiento.nombre,
           detalles: carrito
         })
       });
 
-      alert("✅ ¡Solicitud ingresada con éxito! El stock ha sido actualizado y se ha notificado a Administración.");
+      if (!resCorreo.ok) {
+        const errorData = await resCorreo.json().catch(() => ({}));
+        alert(`⚠️ El pedido N° ${solicitud.id} se guardó en bodega, pero falló el envío de correo: ${errorData.error || resCorreo.statusText}`);
+      } else {
+        alert(`✅ ¡Solicitud N° ${solicitud.id} ingresada con éxito! El stock ha sido actualizado y se ha notificado a Administración.`);
+      }
+
       limpiarCarrito();
       router.refresh(); 
 
