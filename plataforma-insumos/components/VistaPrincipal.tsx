@@ -11,12 +11,12 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
   const setEstablecimiento = useCartStore((state) => state.setEstablecimiento);
   const setLogAccesoId = useCartStore((state) => state.setLogAccesoId);
   const limpiarCarrito = useCartStore((state) => state.limpiarCarrito);
-  
+
   const [seleccion, setSeleccion] = useState("");
   const [codigoInput, setCodigoInput] = useState("");
   const [ingresando, setIngresando] = useState(false);
   const [montado, setMontado] = useState(false);
-  
+
   const [tiempoRestante, setTiempoRestante] = useState(900); // 15 minutos
   const ultimaActividad = useRef<number>(0);
 
@@ -66,7 +66,7 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
 
   const manejarIngreso = async (e: React.FormEvent) => {
     e.preventDefault();
-    const est = establecimientos.find(e => e.rbd === Number(seleccion));
+    const est = establecimientos.find((e) => e.rbd === Number(seleccion));
 
     if (!est) {
       alert("⚠️ Debe seleccionar un establecimiento.");
@@ -89,8 +89,8 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
         {
           establecimiento_rbd: est.rbd,
           establecimiento_nombre: est.nombre,
-          realizo_pedido: false
-        }
+          realizo_pedido: false,
+        },
       ])
       .select('id')
       .single();
@@ -122,7 +122,7 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
         <form onSubmit={manejarIngreso} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Establecimiento</label>
-            <select 
+            <select
               value={seleccion}
               onChange={(e) => setSeleccion(e.target.value)}
               className="w-full p-3 border border-gray-300 rounded-lg bg-white text-gray-900 font-medium outline-none focus:ring-2 focus:ring-[#005EAD]"
@@ -131,17 +131,17 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
               <option value="" disabled className="text-gray-500 bg-white">
                 -- Seleccione su recinto --
               </option>
-              {establecimientos.map(est => (
+              {establecimientos.map((est) => (
                 <option key={est.rbd} value={est.rbd} className="text-gray-900 bg-white">
                   {est.nombre}
                 </option>
               ))}
             </select>
           </div>
-          
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Código de Acceso</label>
-            <input 
+            <input
               type="text"
               placeholder="Ej: DAEM-8F3A1C"
               value={codigoInput}
@@ -151,8 +151,8 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
             />
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={ingresando}
             className={`w-full mt-2 text-white font-bold py-3 rounded-lg transition-colors shadow-sm ${
               ingresando ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#6EAF26] hover:bg-[#5c9320]'
@@ -172,10 +172,10 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
           <div>
             <h2 className="text-3xl md:text-4xl font-extrabold text-[#005EAD] tracking-tight">Catálogo de Suministros</h2>
           </div>
-          
+
           <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm shadow-sm transition-all duration-300 ${
-            tiempoRestante <= 60 
-              ? 'bg-red-100 text-red-700 border border-red-300 animate-pulse' 
+            tiempoRestante <= 60
+              ? 'bg-red-100 text-red-700 border border-red-300 animate-pulse'
               : 'bg-blue-50 text-blue-700 border border-blue-200'
           }`}>
             <span>⏳ Expira en:</span>
@@ -196,7 +196,7 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
                   <strong>Máximo total:</strong> Puede solicitar hasta <strong>30 ítems</strong> por pedido.
                 </li>
                 <li>
-                  <strong>Límite por modelo:</strong> La cantidad máxima permitida de un mismo insumo varía según el <strong>stock disponible en bodega</strong>.
+                  <strong>Límite por modelo según stock en bodega:</strong> más de 20 un. (máx. <strong>6</strong>), entre 16 y 20 un. (máx. <strong>5</strong>), entre 10 y 15 un. (máx. <strong>4</strong>), entre 5 y 9 un. (máx. <strong>3</strong>), entre 2 y 4 un. (máx. <strong>2</strong>) y con 1 un. en stock (máx. <strong>1</strong>).
                 </li>
                 <li>
                   <strong>Frecuencia semanal:</strong> Los pedidos se realizan de forma semanal, con un límite de <strong>1 pedido por establecimiento por semana</strong>.
@@ -208,7 +208,7 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
 
         <CatalogoFiltrado tintas={tintas} />
       </div>
-      
+
       <aside className="w-full lg:w-[400px] flex-shrink-0">
         <SidebarCarrito />
       </aside>

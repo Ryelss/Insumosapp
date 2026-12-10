@@ -12,81 +12,71 @@ export default function ResumenCarrito({ establecimientos }: { establecimientos:
   const [enviando, setEnviando] = useState(false);
   const router = useRouter();
 
-const manejarEnvio = async (e: React.FormEvent) => {
+  const totalItems = carrito.reduce((acc, item) => acc + item.cantidadCarrito, 0);
+
+  const manejarEnvio = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!establecimientoSeleccionado) {
       alert("⚠️ Por favor, seleccione un establecimiento.");
       return;
     }
-    
+
+    if (totalItems > 30) {
+      alert("⚠️ Ha superado el límite de 30 insumos por pedido.");
+      return;
+    }
+
     setEnviando(true);
 
     try {
-      // 1. Convertimos el valor del select a NÚMERO para que coincida con el BIGINT de Supabase
       const rbdNumero = Number(establecimientoSeleccionado);
-
-      // 2. VALIDACIÓN ESTRICTA: 1 SOLICITUD SEMANAL
-      const haceUnaSemana = new Date();
-      haceUnaSemana.setDate(haceUnaSemana.getDate() - 7);
-      
-      const { data: peticionesPrevias, error: errorCheck } = await supabase
-        .from('solicitudes')
-        .select('id, fecha')
-        .eq('establecimiento_rbd', rbdNumero) // Usamos el número convertido
-        .gte('fecha', haceUnaSemana.toISOString());
-
-      if (errorCheck) throw errorCheck;
-
-      // Si encuentra al menos 1 registro en los últimos 7 días, bloquea el proceso
-      if (peticionesPrevias && peticionesPrevias.length > 0) {
-        alert("🚫 SOLICITUD RECHAZADA: Este establecimiento ya realizó un pedido de insumos en los últimos 7 días. Por favor, espere a la próxima semana.");
-        setEnviando(false);
-        return; 
-      }
-
-      // 3. Crear la Solicitud
-      const { data: solicitud, error: errorSolicitud } = await supabase
-        .from('solicitudes')
-        .insert([{ establecimiento_rbd: rbdNumero }])
-        .select()
-        .single();
-
-      if (errorSolicitud) throw errorSolicitud;
-
-      // 4. Guardar Detalle
-      const detalles = carrito.map((item) => ({
-        solicitud_id: solicitud.id,
+      const itemsPayload = carrito.map((item) => ({
         tinta_id: item.id,
-        cantidad: item.cantidadCarrito
+        cantidad: item.cantidadCarrito,
       }));
 
-      const { error: errorDetalles } = await supabase
-        .from('detalle_solicitudes')
-        .insert(detalles);
+      const { data: resultado, error: errorRpc } = await supabase.rpc(
+        'crear_solicitud_insumos',
+        {
+          p_establecimiento_rbd: rbdNumero,
+          p_items: itemsPayload,
+          p_log_acceso_id: null,
+        }
+      );
 
-      if (errorDetalles) throw errorDetalles;
+      if (errorRpc) {
+        const msg = errorRpc.message || "";
 
-      // 5. Descontar stock
-      for (const item of carrito) {
-        const nuevoStock = item.cantidad - item.cantidadCarrito;
-        
-        const { error: errorStock } = await supabase
-          .from('tintas')
-          .update({ cantidad: nuevoStock })
-          .eq('id', item.id);
-          
-        if (errorStock) console.error("Error al actualizar stock de:", item.nombre_producto);
+        if (msg.includes("REGLA_SEMANAL:")) {
+          alert("🚫 SOLICITUD RECHAZADA: Este establecimiento ya realizó un pedido de insumos en los últimos 7 días. Por favor, espere a la próxima semana.");
+          return;
+        }
+
+        if (msg.includes("STOCK_CONFLICTO:")) {
+          const detalle = msg.split("STOCK_CONFLICTO:")[1]?.trim() || "";
+          alert(
+            `⚠️ El stock en bodega cambió mientras armabas el pedido. Elimina los insumos afectados y vuelve a seleccionarlos desde el catálogo:\n\n${detalle}`
+          );
+          router.refresh();
+          return;
+        }
+
+        if (msg.includes("LIMITE_TOTAL:")) {
+          alert("⚠️ " + msg.split("LIMITE_TOTAL:")[1]?.trim());
+          return;
+        }
+
+        throw errorRpc;
       }
 
-      alert("✅ ¡Solicitud ingresada con éxito al departamento TI! El stock ha sido actualizado.");
+      alert(`✅ ¡Solicitud N° ${resultado?.solicitud_id} ingresada con éxito al departamento TI! El stock ha sido actualizado.`);
       limpiarCarrito();
       router.push('/');
       router.refresh();
-
     } catch (error: any) {
       console.error("Error en el proceso:", error);
-      alert("❌ Ocurrió un error: " + error.message);
+      alert("❌ Ocurrió un error: " + (error?.message || "No se pudo procesar la solicitud."));
     } finally {
       setEnviando(false);
     }
@@ -119,7 +109,7 @@ const manejarEnvio = async (e: React.FormEvent) => {
               <span className="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full">
                 {item.cantidadCarrito} un.
               </span>
-              <button 
+              <button
                 onClick={() => removerDelCarrito(item.id)}
                 className="text-red-500 hover:text-red-700 text-sm font-medium transition"
                 disabled={enviando}
@@ -152,18 +142,20 @@ const manejarEnvio = async (e: React.FormEvent) => {
                 </option>
               ))}
             </select>
-            <p className="text-xs text-gray-500 mt-2">* Límite de 1 solicitud semanal por establecimiento.</p>
+            <p className="text-xs text-gray-500 mt-2">
+              * Límite de 1 solicitud semanal, máximo 30 ítems totales y tope por insumo según stock (6, 5, 4, 3, 2 o 1 un.).
+            </p>
           </div>
 
           <div className="border-t pt-4">
-            <button 
+            <button
               type="submit"
               disabled={enviando}
               className={`w-full font-bold py-3 rounded-lg transition-all text-white ${
                 enviando ? "bg-gray-400 cursor-not-allowed" : "bg-green-600 hover:bg-green-700 hover:shadow-lg"
               }`}
             >
-              {enviando ? "Verificando y Procesando..." : "Enviar Solicitud al DAEM"}
+              {enviando ? "Verificando stock y procesando..." : "Enviar Solicitud al DAEM"}
             </button>
             <Link href="/" className="block text-center w-full text-blue-600 font-medium py-3 mt-2 hover:bg-blue-50 rounded-lg transition-all">
               Seguir buscando insumos

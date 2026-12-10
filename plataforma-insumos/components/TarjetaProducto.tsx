@@ -1,39 +1,40 @@
 "use client";
 
-import { useCartStore } from '@/store/useCartStore';
+import { useCartStore, obtenerMaximoPermitido } from '@/store/useCartStore';
 import { useState } from 'react';
 
 export default function TarjetaProducto({ tinta }: { tinta: any }) {
   const { carrito, agregarAlCarrito } = useCartStore();
   const [cantidadSeleccionada, setCantidadSeleccionada] = useState(0);
-  
+
   const itemEnCarro = carrito.find((item) => item.id === tinta.id);
   const cantidadEnCarro = itemEnCarro ? itemEnCarro.cantidadCarrito : 0;
-  
+
   const totalEnCarro = carrito.reduce((acc, item) => acc + item.cantidadCarrito, 0);
-  
-  let limitePorRegla = 3; 
-  if (tinta.cantidad <= 3) {
-    limitePorRegla = 1;
-  } else if (tinta.cantidad <= 10) {
-    limitePorRegla = 2;
-  } else if (tinta.cantidad > 20) {
-    limitePorRegla = 4;
-  }
-  
-  const disponibleParaAgregar = Math.min(
-    limitePorRegla - cantidadEnCarro, 
-    tinta.cantidad - cantidadEnCarro,
-    30 - totalEnCarro
+
+  // Stock > 20: 6 | 16-20: 5 | 10-15: 4 | 5-9: 3 | 2-4: 2 | 1: 1 | 0: 0
+  const limitePorRegla = obtenerMaximoPermitido(tinta.cantidad);
+
+  const disponibleParaAgregar = Math.max(
+    0,
+    Math.min(
+      limitePorRegla - cantidadEnCarro,
+      tinta.cantidad - cantidadEnCarro,
+      30 - totalEnCarro
+    )
   );
 
   const manejarAgregar = () => {
     if (cantidadSeleccionada === 0) {
       alert("⚠️ Debe seleccionar una cantidad mayor a 0 para añadir este insumo al pedido.");
-      return; 
+      return;
     }
-    agregarAlCarrito(tinta, cantidadSeleccionada);
-    setCantidadSeleccionada(0); 
+
+    const cantidadAAgregar = Math.min(cantidadSeleccionada, disponibleParaAgregar);
+    if (cantidadAAgregar <= 0) return;
+
+    agregarAlCarrito(tinta, cantidadAAgregar);
+    setCantidadSeleccionada(0);
   };
 
   return (
@@ -45,10 +46,10 @@ export default function TarjetaProducto({ tinta }: { tinta: any }) {
         <h2 className="font-semibold text-gray-800 leading-tight mb-4">
           {tinta.nombre_producto}
         </h2>
-        
+
         <div className="flex justify-between items-end mb-4">
           <p className="text-sm text-gray-500">
-            Stock en bodega:<br/>
+            Stock en bodega:<br />
             <span className="font-black text-2xl text-[#005EAD]">{tinta.cantidad}</span> un.
           </p>
           {cantidadEnCarro > 0 && (
@@ -61,18 +62,18 @@ export default function TarjetaProducto({ tinta }: { tinta: any }) {
 
       {disponibleParaAgregar > 0 ? (
         <div className="mt-2 flex gap-2">
-          <select 
+          <select
             value={cantidadSeleccionada}
             onChange={(e) => setCantidadSeleccionada(Number(e.target.value))}
             className="bg-gray-50 border border-gray-300 text-gray-900 text-sm font-bold rounded-lg focus:ring-[#005EAD] focus:border-[#005EAD] block w-20 p-2.5 outline-none cursor-pointer"
           >
             <option value={0}>0</option>
-            {Array.from({ length: disponibleParaAgregar }, (_, i) => i + 1).map(num => (
+            {Array.from({ length: disponibleParaAgregar }, (_, i) => i + 1).map((num) => (
               <option key={num} value={num}>{num}</option>
             ))}
           </select>
-          
-          <button 
+
+          <button
             onClick={manejarAgregar}
             className="bg-[#005EAD] text-white px-4 py-2.5 rounded-lg w-full font-bold hover:bg-[#004b8a] shadow-sm hover:shadow-md transition-all"
           >
@@ -80,13 +81,17 @@ export default function TarjetaProducto({ tinta }: { tinta: any }) {
           </button>
         </div>
       ) : (
-        <button 
+        <button
           disabled
           className={`mt-2 px-4 py-3 rounded-lg w-full font-bold text-white cursor-not-allowed shadow-inner transition-colors ${
             tinta.cantidad === 0 ? "bg-red-600" : "bg-gray-400"
           }`}
         >
-          {tinta.cantidad === 0 ? "Agotado" : totalEnCarro >= 30 ? "Límite de 30 alcanzado" : "Límite alcanzado"}
+          {tinta.cantidad === 0
+            ? "Agotado"
+            : totalEnCarro >= 30
+            ? "Límite de 30 alcanzado"
+            : "Límite alcanzado"}
         </button>
       )}
     </div>
