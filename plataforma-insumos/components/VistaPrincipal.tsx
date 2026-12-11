@@ -193,7 +193,7 @@ export default function VistaPrincipal({ tintas, establecimientos }: { tintas: a
               </h3>
               <ul className="list-disc ml-5 space-y-1">
                 <li>
-                  <strong>Máximo total:</strong> Puede solicitar hasta <strong>30 ítems</strong> por pedido.
+                  <strong>Máximo total:</strong> Puede solicitar hasta <strong>40 ítems</strong> por pedido.
                 </li>
                 <li>
                   <strong>Límite por modelo según stock en bodega:</strong> más de 20 un. (máx. <strong>6</strong>), entre 16 y 20 un. (máx. <strong>5</strong>), entre 10 y 15 un. (máx. <strong>4</strong>), entre 5 y 9 un. (máx. <strong>3</strong>), entre 2 y 4 un. (máx. <strong>2</strong>) y con 1 un. en stock (máx. <strong>1</strong>).

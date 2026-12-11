@@ -20,7 +20,7 @@ export default function TarjetaProducto({ tinta }: { tinta: any }) {
     Math.min(
       limitePorRegla - cantidadEnCarro,
       tinta.cantidad - cantidadEnCarro,
-      30 - totalEnCarro
+      40 - totalEnCarro
     )
   );
 
@@ -89,8 +89,8 @@ export default function TarjetaProducto({ tinta }: { tinta: any }) {
         >
           {tinta.cantidad === 0
             ? "Agotado"
-            : totalEnCarro >= 30
-            ? "Límite de 30 alcanzado"
+            : totalEnCarro >= 40
+            ? "Límite de 40 alcanzado"
             : "Límite alcanzado"}
         </button>
       )}

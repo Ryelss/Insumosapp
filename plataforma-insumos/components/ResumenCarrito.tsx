@@ -22,8 +22,8 @@ export default function ResumenCarrito({ establecimientos }: { establecimientos:
       return;
     }
 
-    if (totalItems > 30) {
-      alert("⚠️ Ha superado el límite de 30 insumos por pedido.");
+    if (totalItems > 40) {
+      alert("⚠️ Ha superado el límite de 40 insumos por pedido.");
       return;
     }
 
@@ -143,7 +143,7 @@ export default function ResumenCarrito({ establecimientos }: { establecimientos:
               ))}
             </select>
             <p className="text-xs text-gray-500 mt-2">
-              * Límite de 1 solicitud semanal, máximo 30 ítems totales y tope por insumo según stock (6, 5, 4, 3, 2 o 1 un.).
+              * Límite de 1 solicitud semanal, máximo 40 ítems totales y tope por insumo según stock (6, 5, 4, 3, 2 o 1 un.).
             </p>
           </div>
 
